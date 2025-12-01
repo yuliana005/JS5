@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация завершена</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .success {
+            color: green;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        
+        .info {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-left: 4px solid #4CAF50;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        button {
+            background-color: #2196F3;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="success">✓ Регистрация успешно завершена!</div>
+    
+    <div class="info">
+        <h3>Данные аккаунта:</h3>
+        <p><strong>Имя пользователя:</strong> <span id="username"></span></p>
+        <p><strong>Город:</strong> <span id="city"></span></p>
+        <p><strong>Статус:</strong> <span id="status"></span></p>
+    </div>
+    
+    <button onclick="window.history.back()">Вернуться</button>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+
+        document.getElementById('username').textContent = decodeURIComponent(params.get('username') || '');
+        document.getElementById('city').textContent = decodeURIComponent(params.get('city') || '');
+        document.getElementById('status').textContent = decodeURIComponent(params.get('status') || '');
+    </script>
+</body>
+</html>

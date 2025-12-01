@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Книжный магазин</title>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 20px;
+            max-width: 1000px;
+        }
+        
+        .container {
+            display: flex;
+        }
+        
+        .left {
+            width: 60%;
+            margin-right: 40px;
+        }
+        
+        .right {
+            width: 40%;
+        }
+        
+        .book {
+            border: 1px solid #999;
+            padding: 10px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+        
+        .book img {
+            width: 100px;
+            height: 140px;
+            float: left;
+            margin-right: 10px;
+            object-fit: cover;
+        }
+        
+        .book-info {
+            overflow: hidden;
+        }
+        
+        .book-title {
+            font-weight: bold;
+            margin: 5px 0;
+        }
+        
+        .book-author {
+            color: #666;
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        
+        .select-btn {
+            margin-top: 10px;
+            padding: 5px 15px;
+            background: #0066cc;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .quantity {
+            margin-top: 10px;
+            padding: 5px;
+            width: 60px;
+            display: none;
+        }
+        
+        .order-form {
+            border: 1px solid #999;
+            padding: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #999;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 10px;
+            background: #009900;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .selected-books {
+            border: 1px solid #999;
+            padding: 15px;
+            margin-bottom: 20px;
+            min-height: 50px;
+        }
+    </style>
+</head>
+<body>
+    <h3>Книжный магазин</h3>
+    
+    <div class="container">
+        <div class="left">
+            <div class="book">
+                <img src="https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcRfJrxwlf9GNRgW01beSd_j5Lv71idXDhUSGvG2L4LWqt9Zwgg1">
+                <div class="book-info">
+                    <div class="book-title">YOU Don't Know JS: Scope & Closures</div>
+                    <div class="book-author">Кайл Симпсон</div>
+                    <div class="book-author">2015</div>
+                    <button class="select-btn" onclick="selectBook(1)">Выбрать</button>
+                    <input type="number" class="quantity" id="qty1" value="1" min="1">
+                </div>
+            </div>
+            
+            <div class="book">
+                <img src="https://cdn1.ozone.ru/multimedia/1019046801.jpg">
+                <div class="book-info">
+                    <div class="book-title">LEARNING JavaScript</div>
+                    <div class="book-author">Элейн Браун</div>
+                    <button class="select-btn" onclick="selectBook(2)">Выбрать</button>
+                    <input type="number" class="quantity" id="qty2" value="1" min="1">
+                </div>
+            </div>
+            
+            <div class="book">
+                <img src="https://www.logobook.ru/make_nimage.php?uid=12634718">
+                <div class="book-info">
+                    <div class="book-title">JavaScript и jQuery: Интерактивная веб-разработка</div>
+                    <div class="book-author">Джон Дакетт</div>
+                    <button class="select-btn" onclick="selectBook(3)">Выбрать</button>
+                    <input type="number" class="quantity" id="qty3" value="1" min="1">
+                </div>
+            </div>
+        </div>
+        
+        <div class="right">
+            <div class="selected-books" id="selectedList">
+                Выбранные книги появятся здесь
+            </div>
+            
+            <div class="order-form">
+                <form id="orderForm">
+                    <div class="form-group">
+                        <label>Имя</label>
+                        <input type="text" id="name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Адрес доставки</label>
+                        <textarea id="address" rows="3" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Дата доставки</label>
+                        <input type="date" id="date" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Комментарий</label>
+                        <textarea id="comment" rows="2"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">Заказать</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const books = [
+            {id: 1, title: "YOU Don't Know JS: Scope & Closures", author: "Кайл Симпсон"},
+            {id: 2, title: "LEARNING JavaScript", author: "Элейн Браун"},
+            {id: 3, title: "JavaScript и jQuery: Интерактивная веб-разработка", author: "Джон Дакетт"}
+        ];
+        
+        const selected = {};
+        
+        function selectBook(id) {
+            const btn = event.target;
+            const qtyInput = document.getElementById('qty' + id);
+            
+            btn.style.display = 'none';
+            qtyInput.style.display = 'inline-block';
+            
+            selected[id] = {
+                book: books[id-1],
+                quantity: parseInt(qtyInput.value) || 1
+            };
+            
+            qtyInput.onchange = function() {
+                if (selected[id]) {
+                    selected[id].quantity = parseInt(this.value) || 1;
+                    updateSelectedList();
+                }
+            };
+            
+            updateSelectedList();
+        }
+        
+        function updateSelectedList() {
+            const list = document.getElementById('selectedList');
+            let html = '';
+            
+            for (const id in selected) {
+                const item = selected[id];
+                html += `<div>${item.book.title} - ${item.quantity} шт.</div>`;
+            }
+            
+            if (html === '') {
+                html = 'Выбранные книги появятся здесь';
+            }
+            
+            list.innerHTML = html;
+        }
+        
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        document.getElementById('date').min = tomorrow.toISOString().split('T')[0];
+        
+        document.getElementById('orderForm').onsubmit = function(e) {
+            e.preventDefault();
+            
+            if (Object.keys(selected).length === 0) {
+                alert('Выберите книги');
+                return false;
+            }
+            
+            const name = document.getElementById('name').value;
+            const address = document.getElementById('address').value;
+            const date = document.getElementById('date').value;
+            
+            if (!name || !address || !date) {
+                alert('Заполните все поля');
+                return false;
+            }
+            
+            let bookList = '';
+            let total = 0;
+            
+            for (const id in selected) {
+                const item = selected[id];
+                bookList += item.book.title + ' (' + item.quantity + ' шт.), ';
+                total += item.quantity;
+            }
+            
+            bookList = bookList.slice(0, -2);
+            
+            const params = new URLSearchParams({
+                name: encodeURIComponent(name),
+                books: encodeURIComponent(bookList),
+                total: total,
+                date: encodeURIComponent(date),
+                address: encodeURIComponent(address),
+                comment: encodeURIComponent(document.getElementById('comment').value)
+            });
+            
+            window.location.href = 'order-success.html?' + params;
+            return false;
+        };
+    </script>
+</body>
+</html>

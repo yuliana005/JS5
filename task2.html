@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 400px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        
+        .error {
+            border-color: red;
+        }
+        
+        .error-message {
+            color: red;
+            font-size: 12px;
+            margin-top: 3px;
+            display: none;
+        }
+        
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+        }
+        
+        .password-requirements {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .requirement {
+            display: flex;
+            align-items: center;
+            margin-bottom: 3px;
+        }
+        
+        .requirement-icon {
+            margin-right: 5px;
+            font-size: 14px;
+        }
+        
+        .valid {
+            color: green;
+        }
+        
+        .invalid {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <h2>Регистрация</h2>
+    
+    <form id="registrationForm">
+        <div class="form-group">
+            <label for="username">Имя пользователя *</label>
+            <input type="text" id="username" name="username" 
+                   placeholder="Только латинские буквы и цифры (6-20 символов)">
+            <div class="error-message" id="username-error">
+                Имя пользователя должно содержать только латинские буквы и цифры (6-20 символов)
+            </div>
+        </div>
+       
+        <div class="form-group">
+            <label for="password">Пароль *</label>
+            <input type="password" id="password" name="password" 
+                   placeholder="Минимум 8 символов">
+            <div class="error-message" id="password-error">
+                Пароль должен содержать минимум 8 символов, одну заглавную букву и одну цифру
+            </div>
+            <div class="password-requirements" id="password-requirements">
+                <div class="requirement">
+                    <span class="requirement-icon" id="length-icon">○</span>
+                    Минимум 8 символов
+                </div>
+                <div class="requirement">
+                    <span class="requirement-icon" id="uppercase-icon">○</span>
+                    Хотя бы одна заглавная буква
+                </div>
+                <div class="requirement">
+                    <span class="requirement-icon" id="number-icon">○</span>
+                    Хотя бы одна цифра
+                </div>
+            </div>
+        </div>
+       
+        <div class="form-group">
+            <label for="confirmPassword">Подтверждение пароля *</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" 
+                   placeholder="Повторите пароль">
+            <div class="error-message" id="confirm-error">
+                Пароли не совпадают
+            </div>
+        </div>
+      
+        <div class="form-group">
+            <label for="city">Город *</label>
+            <select id="city" name="city">
+                <option value="">Выберите город...</option>
+                <option value="Москва">Москва</option>
+                <option value="Санкт-Петербург">Санкт-Петербург</option>
+                <option value="Новосибирск">Новосибирск</option>
+                <option value="Екатеринбург">Екатеринбург</option>
+                <option value="Казань">Казань</option>
+            </select>
+            <div class="error-message" id="city-error">Выберите город</div>
+        </div>
+       
+        <button type="submit">Зарегистрироваться</button>
+    </form>
+
+    <script>
+        const form = document.getElementById('registrationForm');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const confirmInput = document.getElementById('confirmPassword');
+        const citySelect = document.getElementById('city');
+
+        const usernameRegex = /^[a-zA-Z0-9]{6,20}$/;
+        const passwordRegex = /^(?=.*[A-Z])(?=.*\d).{8,}$/;
+
+        function validateUsername() {
+            const value = usernameInput.value.trim();
+            const isValid = usernameRegex.test(value);
+            
+            if (!isValid) {
+                usernameInput.classList.add('error');
+                document.getElementById('username-error').style.display = 'block';
+            } else {
+                usernameInput.classList.remove('error');
+                document.getElementById('username-error').style.display = 'none';
+            }
+            
+            return isValid;
+        }
+
+        function validatePassword() {
+            const value = passwordInput.value;
+            const isValid = passwordRegex.test(value);
+          
+            const hasMinLength = value.length >= 8;
+            const hasUppercase = /[A-Z]/.test(value);
+            const hasNumber = /\d/.test(value);
+           
+            document.getElementById('length-icon').textContent = hasMinLength ? '✓' : '○';
+            document.getElementById('length-icon').className = `requirement-icon ${hasMinLength ? 'valid' : 'invalid'}`;
+            
+            document.getElementById('uppercase-icon').textContent = hasUppercase ? '✓' : '○';
+            document.getElementById('uppercase-icon').className = `requirement-icon ${hasUppercase ? 'valid' : 'invalid'}`;
+            
+            document.getElementById('number-icon').textContent = hasNumber ? '✓' : '○';
+            document.getElementById('number-icon').className = `requirement-icon ${hasNumber ? 'valid' : 'invalid'}`;
+            
+            if (!isValid) {
+                passwordInput.classList.add('error');
+                document.getElementById('password-error').style.display = 'block';
+            } else {
+                passwordInput.classList.remove('error');
+                document.getElementById('password-error').style.display = 'none';
+            }
+            
+            return isValid;
+        }
+
+        function validateConfirmPassword() {
+            const password = passwordInput.value;
+            const confirm = confirmInput.value;
+            const isValid = password === confirm && password !== '';
+            
+            if (!isValid) {
+                confirmInput.classList.add('error');
+                document.getElementById('confirm-error').style.display = 'block';
+            } else {
+                confirmInput.classList.remove('error');
+                document.getElementById('confirm-error').style.display = 'none';
+            }
+            
+            return isValid;
+        }
+
+        function validateCity() {
+            const isValid = citySelect.value !== '';
+            
+            if (!isValid) {
+                citySelect.classList.add('error');
+                document.getElementById('city-error').style.display = 'block';
+            } else {
+                citySelect.classList.remove('error');
+                document.getElementById('city-error').style.display = 'none';
+            }
+            
+            return isValid;
+        }
+
+        function validateForm() {
+            const isUsernameValid = validateUsername();
+            const isPasswordValid = validatePassword();
+            const isConfirmValid = validateConfirmPassword();
+            const isCityValid = validateCity();
+            
+            return isUsernameValid && isPasswordValid && isConfirmValid && isCityValid;
+        }
+
+        usernameInput.addEventListener('input', validateUsername);
+        passwordInput.addEventListener('input', function() {
+            validatePassword();
+            if (confirmInput.value) {
+                validateConfirmPassword();
+            }
+        });
+        confirmInput.addEventListener('input', validateConfirmPassword);
+        citySelect.addEventListener('change', validateCity);
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (validateForm()) {
+                const username = encodeURIComponent(usernameInput.value.trim());
+                const city = encodeURIComponent(citySelect.value);
+     
+                window.location.href = 
+                    `account-created.html?username=${username}&city=${city}&status=Registered`;
+            }
+        });
+    </script>
+</body>
+</html>

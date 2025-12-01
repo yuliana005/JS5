@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Форма посещаемости</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        select, input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        
+        .students-list {
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin-top: 5px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .student-item {
+            margin-bottom: 8px;
+        }
+        
+        .error {
+            border-color: red;
+        }
+        
+        .error-message {
+            color: red;
+            font-size: 12px;
+            margin-top: 3px;
+            display: none;
+        }
+        
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        button:hover {
+            background-color: #45a049;
+        }
+        
+        .counter {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h2>Форма посещаемости</h2>
+    
+    <form id="attendanceForm">
+        <div class="form-group">
+            <label for="group">Группа *</label>
+            <select id="group" name="group">
+                <option value="">Выберите группу...</option>
+                <option value="ПИ-123">ПИ-123</option>
+                <option value="ИСТ-123">ИСТ-123</option>
+                <option value="КТ-123">КТ-123</option>
+            </select>
+            <div class="error-message" id="group-error">Выберите группу</div>
+        </div>
+    
+        <div class="form-group">
+            <label for="discipline">Дисциплина *</label>
+            <select id="discipline" name="discipline">
+                <option value="">Выберите дисциплину...</option>
+                <option value="Программирование">Программирование</option>
+                <option value="Базы данных">Базы данных</option>
+                <option value="Веб-разработка">Веб-разработка</option>
+                <option value="Математика">Математика</option>
+            </select>
+            <div class="error-message" id="discipline-error">Выберите дисциплину</div>
+        </div>
+    
+        <div class="form-group">
+            <label for="lessonTopic">Тема занятия *</label>
+            <input type="text" id="lessonTopic" name="lessonTopic" placeholder="Введите тему занятия">
+            <div class="error-message" id="topic-error">Тема должна содержать минимум 5 символов</div>
+        </div>
+   
+        <div class="form-group">
+            <label>Список студентов*</label>
+            <div class="error-message" id="students-error">Отметьте хотя бы одного студента</div>
+            <div class="students-list" id="studentsList">
+            </div>
+            <div class="counter">Отмечено: <span id="selectedCount">0</span></div>
+        </div>
+        
+  
+        <button type="submit">Сохранить</button>
+    </form>
+
+    <script>
+
+        const studentsData = {
+            "ПИ-123": ["Иванов И.И.", "Петров П.П.", "Сидорова А.С.", "Козлов Д.А."],
+            "ИСТ-123": ["Смирнов М.В.", "Николаев Н.А.", "Федоров Е.С.", "Морозова О.П."],
+            "КТ-123": ["Алексеев А.Б.", "Павлов П.К.", "Семенова С.В.", "Григорьев Г.И."]
+        };
+
+        const form = document.getElementById('attendanceForm');
+        const groupSelect = document.getElementById('group');
+        const disciplineSelect = document.getElementById('discipline');
+        const topicInput = document.getElementById('lessonTopic');
+        const studentsList = document.getElementById('studentsList');
+        const counter = document.getElementById('selectedCount');
+
+        groupSelect.addEventListener('change', function() {
+            updateStudents();
+        });
+
+        function updateStudents() {
+            const group = groupSelect.value;
+            studentsList.innerHTML = '';
+            
+            if (studentsData[group]) {
+                studentsData[group].forEach((student, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'student-item';
+                    div.innerHTML = `
+                        <input type="checkbox" id="student${index}" value="${student}">
+                        <label for="student${index}">${student}</label>
+                    `;
+                    studentsList.appendChild(div);
+                    
+                    div.querySelector('input').addEventListener('change', updateCounter);
+                });
+            }
+            updateCounter();
+        }
+
+        function updateCounter() {
+            const checked = document.querySelectorAll('#studentsList input:checked').length;
+            counter.textContent = checked;
+          
+            const error = document.getElementById('students-error');
+            if (checked > 0) {
+                studentsList.classList.remove('error');
+                error.style.display = 'none';
+            }
+        }
+
+        function validateForm() {
+            let isValid = true;
+      
+            if (!groupSelect.value) {
+                groupSelect.classList.add('error');
+                document.getElementById('group-error').style.display = 'block';
+                isValid = false;
+            } else {
+                groupSelect.classList.remove('error');
+                document.getElementById('group-error').style.display = 'none';
+            }
+           
+            if (!disciplineSelect.value) {
+                disciplineSelect.classList.add('error');
+                document.getElementById('discipline-error').style.display = 'block';
+                isValid = false;
+            } else {
+                disciplineSelect.classList.remove('error');
+                document.getElementById('discipline-error').style.display = 'none';
+            }
+
+            if (topicInput.value.length < 5) {
+                topicInput.classList.add('error');
+                document.getElementById('topic-error').style.display = 'block';
+                isValid = false;
+            } else {
+                topicInput.classList.remove('error');
+                document.getElementById('topic-error').style.display = 'none';
+            }
+            
+            const checked = document.querySelectorAll('#studentsList input:checked').length;
+            if (checked === 0) {
+                studentsList.classList.add('error');
+                document.getElementById('students-error').style.display = 'block';
+                isValid = false;
+            } else {
+                studentsList.classList.remove('error');
+                document.getElementById('students-error').style.display = 'none';
+            }
+            
+            return isValid;
+        }
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (validateForm()) {
+                const groupName = encodeURIComponent(groupSelect.value);
+                const discipline = encodeURIComponent(disciplineSelect.value);
+                const lessonTopic = encodeURIComponent(topicInput.value);
+                const attendeeCount = document.querySelectorAll('#studentsList input:checked').length;
+                
+                window.location.href = 
+                    `log.html?groupName=${groupName}&discipline=${discipline}&lessonTopic=${lessonTopic}&attendeeCount=${attendeeCount}`;
+            }
+        });
+
+       
+        updateStudents();
+    </script>
+</body>
+</html>

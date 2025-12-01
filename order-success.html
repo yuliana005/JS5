@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Подтверждение заказа</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        h2 { color: #27ae60; }
+        .confirmation { background: #ecf0f1; padding: 20px; border-radius: 5px; margin: 20px 0; }
+        .back-btn { background: #3498db; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; }
+        .back-btn:hover { background: #2980b9; }
+        .success-icon { font-size: 40px; color: #27ae60; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Магазин книг</h1>
+    <h2>Подтверждение заказа</h2>
+    
+    <div
+        <div id="orderDetails"></div>
+    </div>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        
+        const name = decodeURIComponent(params.get('name') || '');
+        const books = decodeURIComponent(params.get('books') || '');
+        const totalBooks = params.get('totalBooks') || '0';
+        const date = decodeURIComponent(params.get('date') || '');
+        const address = decodeURIComponent(params.get('address') || '');
+        const comment = decodeURIComponent(params.get('comment') || '');
+        
+        let html = `<p><strong>${name}</strong>, спасибо за ваш заказ!</p>`;
+        html += `<p><strong>${books}</strong>  будут доставлены <strong>${date}</strong> по адресу:</p>`;
+        html += `<p><strong>${address}</strong></p>`;
+        
+        if (comment) {
+            html += `<p><em>Ваш комментарий:</em> ${comment}</p>`;
+        }
+        
+        document.getElementById('orderDetails').innerHTML = html;
+    </script>
+</body>
+</html>
